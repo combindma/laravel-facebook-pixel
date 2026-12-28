@@ -147,6 +147,36 @@ Using the `$customData` above:
 MetaPixel::send('Purchase', 'order-123', $customData);
 ```
 
+### Set the Conversions API action source
+
+Server events default to `website` for backward compatibility. When the conversion actually happens inside a native mobile app, pass Meta's `APP` action source explicitly:
+
+```php
+use Combindma\FacebookPixel\Facades\MetaPixel;
+use FacebookAds\Object\ServerSide\ActionSource;
+
+MetaPixel::send(
+    'Purchase',
+    'order-123',
+    $customData,
+    actionSource: ActionSource::APP,
+);
+```
+
+The package only sets `event_source_url` for `WEBSITE` events. Do not label a native app purchase as `WEBSITE` just because the event is sent from a Laravel server. A purchase completed in a mobile browser or a website opened in a WebView is still a website conversion; use `ActionSource::WEBSITE` for those flows.
+
+The same option is available on `trackAndSend()`:
+
+```php
+MetaPixel::trackAndSend(
+    'Purchase',
+    ['currency' => 'USD', 'value' => 30.00],
+    $customData,
+    eventId: 'order-123',
+    actionSource: ActionSource::APP,
+);
+```
+
 By default, server events include the request IP, user agent, and `_fbc`/`_fbp` cookies. With advanced matching enabled, they also include the authenticated user's email and ID when both are available.
 
 To supply customer details, build on `userData()` and pass it as `userData` to either `send()` or `trackAndSend()`:

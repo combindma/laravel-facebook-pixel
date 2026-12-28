@@ -3,6 +3,7 @@
 use Combindma\FacebookPixel\EventLayer;
 use Combindma\FacebookPixel\MetaPixel;
 use Combindma\FacebookPixel\Tests\Models\User;
+use FacebookAds\Object\ServerSide\ActionSource;
 use FacebookAds\Object\ServerSide\CustomData;
 use FacebookAds\Object\ServerSide\EventResponse;
 use FacebookAds\Object\ServerSide\UserData;
@@ -230,9 +231,9 @@ it('can track and send with the same explicit event id', function () {
             $this->trackedCalls[] = compact('eventName', 'parameters', 'eventId');
         }
 
-        public function send(string $eventName, string $eventID, CustomData $customData, ?UserData $userData = null): ?EventResponse
+        public function send(string $eventName, string $eventID, CustomData $customData, ?UserData $userData = null, string $actionSource = ActionSource::WEBSITE): ?EventResponse
         {
-            $this->sentCalls[] = compact('eventName', 'eventID', 'customData', 'userData');
+            $this->sentCalls[] = compact('eventName', 'eventID', 'customData', 'userData', 'actionSource');
 
             return $this->responseToReturn;
         }
@@ -244,6 +245,7 @@ it('can track and send with the same explicit event id', function () {
         $customData,
         $userData,
         'purchase-123',
+        ActionSource::APP,
     ))->toBe($eventResponse)
         ->and($metaPixel->trackedCalls)->toBe([
             [
@@ -258,6 +260,7 @@ it('can track and send with the same explicit event id', function () {
                 'eventID' => 'purchase-123',
                 'customData' => $customData,
                 'userData' => $userData,
+                'actionSource' => ActionSource::APP,
             ],
         ]);
 });
@@ -281,9 +284,9 @@ it('can track and send with an automatically generated event id', function () {
             $this->trackedCalls[] = compact('eventName', 'parameters', 'eventId');
         }
 
-        public function send(string $eventName, string $eventID, CustomData $customData, ?UserData $userData = null): ?EventResponse
+        public function send(string $eventName, string $eventID, CustomData $customData, ?UserData $userData = null, string $actionSource = ActionSource::WEBSITE): ?EventResponse
         {
-            $this->sentCalls[] = compact('eventName', 'eventID', 'customData', 'userData');
+            $this->sentCalls[] = compact('eventName', 'eventID', 'customData', 'userData', 'actionSource');
 
             return null;
         }
@@ -308,6 +311,7 @@ it('can track and send with an automatically generated event id', function () {
                 'eventID' => 'generated-event-id',
                 'customData' => $customData,
                 'userData' => null,
+                'actionSource' => ActionSource::WEBSITE,
             ],
         ]);
 });

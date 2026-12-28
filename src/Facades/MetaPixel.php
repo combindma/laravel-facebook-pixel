@@ -6,6 +6,8 @@ use FacebookAds\Object\ServerSide\CustomData;
 use FacebookAds\Object\ServerSide\EventResponse;
 use FacebookAds\Object\ServerSide\UserData;
 use Illuminate\Support\Facades\Facade;
+use FacebookAds\Object\ServerSide\ActionSource;
+
 
 /**
  * @see \Combindma\FacebookPixel\MetaPixel
@@ -23,8 +25,8 @@ use Illuminate\Support\Facades\Facade;
  * @method static trackCustom(string $eventName, array $parameters = [], string $eventId = null)
  * @method static flashEvent(string $eventName, array $parameters = [], string $eventId = null)
  * @method static userData()
- * @method static send(string $eventName, string $eventId, CustomData $customData, UserData $userData = null)
- * @method static EventResponse|null trackAndSend(string $eventName, array $parameters, CustomData $customData, UserData $userData = null, string $eventId = null)
+ * @method static send(string $eventName, string $eventId, CustomData $customData, UserData $userData = null, string $actionSource = ActionSource::WEBSITE)
+ * @method static EventResponse|null trackAndSend(string $eventName, array $parameters, CustomData $customData, UserData $userData = null, string $eventId = null, string $actionSource = ActionSource::WEBSITE)
  */
 class MetaPixel extends Facade
 {
