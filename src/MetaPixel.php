@@ -148,12 +148,13 @@ class MetaPixel
         CustomData $customData,
         ?UserData $userData = null,
         ?string $eventId = null,
+        string $actionSource = ActionSource::WEBSITE,
     ): ?EventResponse {
         $resolvedEventId = $eventId ?? $this->generateEventId();
 
         $this->track($eventName, $parameters, $resolvedEventId);
 
-        return $this->send($eventName, $resolvedEventId, $customData, $userData);
+        return $this->send($eventName, $resolvedEventId, $customData, $userData, $actionSource);
     }
 
     public function userData(): UserData
@@ -176,10 +177,18 @@ class MetaPixel
     }
 
     /**
-     * Send request using Conversions API
+     * Send request using Conversions API.
+     *
+     * Website remains the default for backward compatibility. App and other
+     * supported action sources must be passed explicitly by the caller.
      */
-    public function send(string $eventName, string $eventID, CustomData $customData, ?UserData $userData = null): ?EventResponse
-    {
+    public function send(
+        string $eventName,
+        string $eventID,
+        CustomData $customData,
+        ?UserData $userData = null,
+        string $actionSource = ActionSource::WEBSITE,
+    ): ?EventResponse {
         if (! $this->isEnabled()) {
             return null;
         }
@@ -201,10 +210,15 @@ class MetaPixel
             ->setEventName($eventName)
             ->setEventTime(time())
             ->setEventId($eventID)
-            ->setEventSourceUrl(URL::current())
             ->setUserData($userData ?? $this->userData())
             ->setCustomData($customData)
-            ->setActionSource(ActionSource::WEBSITE);
+            ->setActionSource($actionSource);
+
+        // event_source_url describes a website event. Do not attach the current
+        // Laravel URL to App events or other non-website action sources.
+        if ($actionSource === ActionSource::WEBSITE) {
+            $event->setEventSourceUrl(URL::current());
+        }
 
         $request = (new EventRequest($this->pixelId()))->setEvents([$event]);
 
